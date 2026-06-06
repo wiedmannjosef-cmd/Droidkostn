@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Turnier"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0f4019"/>
+<link rel="manifest" id="pwa-manifest"/>
+<title>4. Gaudeturnier vom Droidkostn</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0f4019;min-height:100vh;color:#0d1f0f;-webkit-tap-highlight-color:transparent}
+.pitch-bg{min-height:100vh;background:repeating-linear-gradient(90deg,transparent,transparent 48px,rgba(255,255,255,.03) 48px,rgba(255,255,255,.03) 50px),repeating-linear-gradient(0deg,transparent,transparent 48px,rgba(255,255,255,.03) 48px,rgba(255,255,255,.03) 50px),linear-gradient(160deg,#0f4019 0%,#1a6b2e 50%,#0f4019 100%);padding-bottom:80px}
+.header{background:linear-gradient(135deg,#0a2e10,#1a6b2e);border-bottom:3px solid #f5a623;padding:16px 20px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.4);padding-top:env(safe-area-inset-top,16px)}
+.header-date{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#f5a623;margin-bottom:4px}
+.header-title{font-size:clamp(16px,4.5vw,32px);font-weight:900;color:#fff;letter-spacing:2px;line-height:1.2;text-transform:uppercase}
+.header-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:5px;letter-spacing:1px}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:#e63946;color:#fff;font-weight:700;font-size:11px;letter-spacing:2px;padding:3px 10px;border-radius:3px;margin-top:8px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.2s ease-in-out infinite}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#4caf50;display:inline-block;margin-left:6px}
+.sync-dot.off{background:#e63946}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+.tab-bar{display:flex;background:rgba(0,0,0,.3);border-bottom:2px solid rgba(255,255,255,.1);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:100}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:72px;padding:13px 10px;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);background:none;border:none;cursor:pointer;transition:all .2s;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.active{color:#f5a623;border-bottom-color:#f5a623;background:rgba(245,166,35,.08)}
+.content{max-width:900px;margin:0 auto;padding:16px 12px}
+.section-title{font-weight:900;font-size:16px;letter-spacing:2px;text-transform:uppercase;color:#fff;margin:20px 0 10px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.15)}
+.card{background:rgba(255,255,255,.93);border-radius:10px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.25);margin-bottom:14px}
+.card-header{background:linear-gradient(90deg,#0f4019,#1a6b2e);color:#fff;padding:10px 14px;font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.standings-table{width:100%;border-collapse:collapse;font-size:12px}
+.standings-table th{background:#f0f5f1;color:#5a7a5e;font-weight:600;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:7px 8px;text-align:center;border-bottom:2px solid #dde8df}
+.standings-table th:nth-child(2){text-align:left}
+.standings-table td{padding:8px 8px;text-align:center;border-bottom:1px solid #edf2ee}
+.standings-table td:nth-child(2){text-align:left}
+.standings-table tr:last-child td{border-bottom:none}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-weight:700;font-size:11px}
+.r1{background:#f5a623;color:#fff}.r2{background:#c0c0c0;color:#fff}.r3{background:#cd7f32;color:#fff}.r4{background:#e5ede6;color:#5a7a5e}.r5{background:#f0f0f0;color:#999}
+.team-name{font-weight:600}
+.pkt{font-weight:700;color:#1a6b2e}
+.qual-tag{font-size:9px;color:#27a045;margin-left:4px}
+.match-card{background:#fff;border-radius:8px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.1);overflow:hidden}
+.match-inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 12px;gap:8px}
+.match-team{font-weight:600;font-size:13px}
+.match-team.home{text-align:right}.match-team.away{text-align:left}
+.match-score{display:flex;align-items:center;gap:3px;background:#0f4019;border-radius:6px;padding:5px 8px;min-width:72px;justify-content:center}
+.score-num{color:#fff;font-size:20px;font-weight:900;width:24px;text-align:center}
+.score-sep{color:rgba(255,255,255,.4);font-size:16px}
+.match-meta{display:flex;justify-content:space-between;align-items:center;padding:3px 12px 7px;font-size:10px;color:#5a7a5e;border-top:1px solid #f0f0f0;background:#fafcfa}
+.done{color:#27a045;font-weight:600}.pending{color:#999}
+.admin-match{background:#fff;border-radius:8px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.1);overflow:hidden}
+.admin-inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 12px;gap:8px}
+.admin-team{font-weight:600;font-size:13px}
+.admin-team.home{text-align:right}.admin-team.away{text-align:left}
+.score-inputs{display:flex;align-items:center;gap:4px}
+.score-input{width:44px;height:44px;border:2px solid #dde8df;border-radius:6px;text-align:center;font-size:20px;font-weight:700;color:#0f4019;background:#eef5ef;outline:none;-webkit-appearance:none}
+.score-input:focus{border-color:#27a045}
+.admin-meta{padding:3px 12px 7px;font-size:10px;color:#5a7a5e;border-top:1px solid #f0f0f0;background:#fafcfa;display:flex;justify-content:space-between}
+.pin-screen{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+.pin-card{background:#fff;border-radius:16px;padding:32px 28px;max-width:320px;width:100%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.pin-title{font-size:20px;font-weight:900;color:#0f4019;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.pin-sub{font-size:13px;color:#5a7a5e;margin-bottom:18px}
+.pin-input{width:100%;padding:14px;border:2px solid #dde8df;border-radius:8px;font-size:24px;text-align:center;letter-spacing:8px;font-weight:700;color:#0f4019;outline:none;margin-bottom:12px;-webkit-appearance:none}
+.pin-input:focus{border-color:#1a6b2e}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,#1a6b2e,#27a045);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:15px;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+.btn-danger{background:linear-gradient(135deg,#c0392b,#e74c3c)}
+.btn-blue{background:linear-gradient(135deg,#1a3a6b,#2a5fd4)}
+.btn-gray{background:rgba(255,255,255,.15)}
+.pin-error{color:#e63946;font-size:13px;margin-top:8px}
+.team-list{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.team-row{display:flex;align-items:center;gap:8px}
+.team-row-num{font-weight:700;font-size:13px;color:#5a7a5e;width:18px;text-align:center}
+.team-input{width:100%;padding:9px 12px;border:1.5px solid #dde8df;border-radius:6px;font-size:14px;font-weight:600;outline:none;background:#eef5ef;-webkit-appearance:none}
+.team-input:focus{border-color:#27a045}
+.ko-round-label{font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#f5a623;margin:18px 0 8px}
+.winner-banner{margin-top:20px;background:linear-gradient(135deg,#b8860b,#f5a623);border-radius:12px;padding:18px 20px;text-align:center;box-shadow:0 6px 24px rgba(245,166,35,.4)}
+.winner-name{font-size:26px;font-weight:900;color:#fff;margin-top:4px}
+.info-box{margin-top:14px;background:rgba(255,255,255,.08);border-radius:8px;padding:14px}
+.info-box-title{font-weight:700;font-size:12px;letter-spacing:2px;color:#f5a623;text-transform:uppercase;margin-bottom:6px}
+.info-box-text{font-size:12px;color:rgba(255,255,255,.7);line-height:1.8}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none}
+.sync-banner{background:rgba(255,255,255,.08);border:1px solid rgba(245,166,35,.3);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:8px}
+.api-input{width:100%;padding:9px 12px;border:1.5px solid rgba(255,255,255,.2);border-radius:6px;font-size:12px;font-weight:600;outline:none;background:rgba(255,255,255,.1);color:#fff;-webkit-appearance:none;margin-bottom:8px}
+.api-input::placeholder{color:rgba(255,255,255,.4)}
+.api-input:focus{border-color:#f5a623}
+@media(max-width:400px){.grid2{grid-template-columns:1fr}.match-team{font-size:11px}.score-num{font-size:17px;width:22px}.match-score{min-width:62px}}
+</style>
+</head>
+<body>
+<div class="pitch-bg">
+<div class="header">
+  <div class="header-date">06. Juni 2026</div>
+  <div id="logo-wrap" style="margin-bottom:6px">
+    <img id="header-logo" src="" alt="" style="height:70px;display:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));cursor:pointer" title="Logo ändern" onclick="document.getElementById('logo-file-input').click()"/>
+    <label id="logo-upload-label" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:2px dashed rgba(255,255,255,.4);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:12px;color:rgba(255,255,255,.8);font-weight:600;letter-spacing:1px">
+      📷 Logo hochladen
+      <input type="file" id="logo-file-input" accept="image/*" style="display:none" onchange="uploadLogo(this)"/>
+    </label>
+  </div>
+  <div class="header-title">4. Gaudeturnier<br>vom Droidkostn</div>
+  <div class="header-sub">2 Gruppen · K.O.-Runde · Plätze 1–10</div>
+  <div><span class="live-badge"><span class="live-dot"></span><span id="played-count">LIVE · 0 Spiele gespielt</span></span><span class="sync-dot off" id="sync-indicator" title="Sync-Status"></span></div>
+</div>
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('live',this)">⚽ Live</button>
+  <button class="tab" onclick="showTab('groupA',this)">Gr. A</button>
+  <button class="tab" onclick="showTab('groupB',this)">Gr. B</button>
+  <button class="tab" onclick="showTab('ko',this)">K.O.</button>
+  <button class="tab" onclick="showTab('admin',this)">🔐 Admin</button>
+</div>
+
+<div class="content">
+  <!-- LIVE -->
+  <div id="tab-live">
+    <div id="sync-status-bar"></div>
+    <div class="section-title">Tabellen</div>
+    <div class="grid2">
+      <div class="card"><div class="card-header">Gruppe A</div><div id="table-a-live"></div></div>
+      <div class="card"><div class="card-header">Gruppe B</div><div id="table-b-live"></div></div>
+    </div>
+    <div class="section-title">Letzte Ergebnisse</div>
+    <div id="recent-results"><p style="color:rgba(255,255,255,.4);font-size:13px;padding:8px 0">Noch keine Ergebnisse eingetragen.</p></div>
+  </div>
+
+  <!-- GRUPPE A -->
+  <div id="tab-groupA" class="hidden">
+    <div class="section-title">Tabelle Gruppe A</div>
+    <div class="card"><div class="card-header">Gruppe A · Feld 1</div><div id="table-a-full"></div></div>
+    <div class="section-title">Spielplan</div>
+    <div id="matches-a"></div>
+  </div>
+
+  <!-- GRUPPE B -->
+  <div id="tab-groupB" class="hidden">
+    <div class="section-title">Tabelle Gruppe B</div>
+    <div class="card"><div class="card-header">Gruppe B · Feld 2</div><div id="table-b-full"></div></div>
+    <div class="section-title">Spielplan</div>
+    <div id="matches-b"></div>
+  </div>
+
+  <!-- KO -->
+  <div id="tab-ko" class="hidden">
+    <div class="ko-round-label">Halbfinale</div>
+    <div id="ko-round1"></div>
+    <div class="ko-round-label">Platzierungsspiele & Finale</div>
+    <div id="ko-round2"></div>
+    <div id="winner-banner"></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="tab-admin" class="hidden">
+    <div id="pin-screen" class="pin-screen">
+      <div class="pin-card">
+        <div class="pin-title">Admin-Bereich</div>
+        <div class="pin-sub">PIN eingeben um Ergebnisse einzutragen.</div>
+        <input class="pin-input" id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')tryPin()"/>
+        <button class="btn-primary" onclick="tryPin()">Entsperren</button>
+        <div class="pin-error" id="pin-error"></div>
+        <div style="font-size:11px;color:#5a7a5e;margin-top:10px">Standard-PIN: 1234</div>
+      </div>
+    </div>
+    <div id="admin-content" class="hidden">
+
+      <!-- JSONBIN SETUP -->
+      <div class="section-title">☁️ Live-Sync</div>
+      <div class="info-box">
+        <div class="info-box-title">JSONBin API-Key einrichten</div>
+        <div class="info-box-text" style="margin-bottom:10px">
+          1. Geh auf <strong>jsonbin.io</strong> → kostenlosen Account erstellen<br>
+          2. Oben rechts: Account → <strong>„API Keys"</strong><br>
+          3. <strong>Master Key</strong> kopieren und hier einfügen:
+        </div>
+        <input class="api-input" id="api-key-input" type="text" placeholder="$2b$10$..." value=""/>
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary btn-blue" style="font-size:12px;padding:10px" onclick="saveApiKey()">💾 Speichern & verbinden</button>
+          <button class="btn-primary btn-gray" style="font-size:12px;padding:10px;max-width:120px" onclick="testSync()">🔄 Testen</button>
+        </div>
+        <div id="sync-msg" style="font-size:12px;margin-top:8px;color:#f5a623"></div>
+      </div>
+
+      <div class="section-title">Teams benennen</div>
+      <div class="card"><div class="card-header">Gruppe A</div><div class="team-list" id="team-list-a"></div></div>
+      <div class="card"><div class="card-header">Gruppe B</div><div class="team-list" id="team-list-b"></div></div>
+      <div class="section-title">Ergebnisse Gruppe A</div>
+      <div id="admin-matches-a"></div>
+      <div class="section-title">Ergebnisse Gruppe B</div>
+      <div id="admin-matches-b"></div>
+      <div class="section-title">K.O.-Ergebnisse</div>
+      <div id="admin-ko"></div>
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;align-items:center">
+        <button class="btn-primary btn-blue" style="max-width:220px" onclick="downloadHTML()">⬇️ Als HTML-Datei laden</button>
+        <button class="btn-primary btn-danger" style="max-width:220px" onclick="resetAll()">Turnier zurücksetzen</button>
+      </div>
+
+      <div class="info-box" style="margin-top:16px">
+        <div class="info-box-title">📱 QR-Code für Live-Zuschauer</div>
+        <div class="info-box-text" style="margin-bottom:10px">
+          Lade die App auf <strong>netlify.com/drop</strong> hoch, füge dann die URL hier ein:
+        </div>
+        <input id="qr-url-input" type="url" placeholder="https://dein-turnier.netlify.app" style="width:100%;padding:9px 12px;border-radius:6px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:13px;outline:none;margin-bottom:8px"/>
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary btn-gray" style="font-size:12px;padding:10px" onclick="document.getElementById('qr-url-input').value=window.location.href;generateQR()">📍 Aktuelle URL</button>
+          <button class="btn-primary" style="font-size:12px;padding:10px" onclick="generateQR()">QR-Code generieren</button>
+        </div>
+        <div id="qr-output" style="margin-top:14px;text-align:center"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const ADMIN_PIN="1234";
+const TIMES=["14:00","14:12","14:24","14:36","14:48","15:00","15:12","15:24","15:36","15:48"];
+
+function optimizeSchedule(matchups){
+  let best=null,bestScore=Infinity;
+  function score(order){let s=0;for(let i=1;i<order.length;i++){const[a,b]=order[i],prev=order.slice(Math.max(0,i-1),i);prev.forEach(([pa,pb])=>{if(a===pa||a===pb||b===pa||b===pb)s++;});}return s;}
+  for(let t=0;t<50;t++){
+    let pool=[...matchups],order=[],last=[-1,-1];
+    const si=Math.floor(Math.random()*pool.length);
+    order.push(pool[si]);last=pool[si];pool.splice(si,1);
+    while(pool.length){let found=false;for(let i=0;i<pool.length;i++){const[a,b]=pool[i];if(a!==last[0]&&a!==last[1]&&b!==last[0]&&b!==last[1]){order.push(pool[i]);last=pool[i];pool.splice(i,1);found=true;break;}}if(!found){order.push(pool[0]);last=pool[0];pool.splice(0,1);}}
+    const s=score(order);if(s<bestScore){bestScore=s;best=order;}if(bestScore===0)break;
+  }
+  return best||matchups;
+}
+const MU=optimizeSchedule([[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]);
+
+const KO_GAMES=[
+  {id:"hf1",   label:"Halbfinale 1",      time:"16:03",round:1},
+  {id:"hf2",   label:"Halbfinale 2",      time:"16:15",round:1},
+  {id:"p910",  label:"Spiel um Platz 9",  time:"16:27",round:2},
+  {id:"p78",   label:"Spiel um Platz 7",  time:"16:39",round:2},
+  {id:"p56",   label:"Spiel um Platz 5",  time:"16:51",round:2},
+  {id:"p34",   label:"Spiel um Platz 3",  time:"17:03",round:2},
+  {id:"finale",label:"FINALE",            time:"17:15",round:2},
+];
+
+// ── State ──
+let state;
+function defaultState(){return{teams:{A:["Team 1","Team 2","Team 3","Team 4","Team 5"],B:["Team 6","Team 7","Team 8","Team 9","Team 10"]},results:{},koResults:{}};}
+function loadState(){try{const s=localStorage.getItem("turnier_v3");if(s)return JSON.parse(s);}catch{}return defaultState();}
+function saveLocal(){try{localStorage.setItem("turnier_v3",JSON.stringify(state));}catch{}}
+
+// ── JSONBin Sync ──
+let binId=null;
+function getApiKey(){try{return localStorage.getItem("jb_key")||"";}catch{return "";}}
+function saveApiKey(){
+  const k=document.getElementById("api-key-input").value.trim();
+  if(!k){setSyncMsg("❌ Bitte API-Key eingeben.");return;}
+  try{localStorage.setItem("jb_key",k);}catch{}
+  setSyncMsg("🔄 Verbinde...");
+  createOrLoadBin(k);
+}
+function setSyncMsg(m){const el=document.getElementById("sync-msg");if(el)el.textContent=m;}
+function setSyncDot(ok){const d=document.getElementById("sync-indicator");if(d){d.classList.toggle("off",!ok);}}
+
+async function createOrLoadBin(key){
+  // Prüfe ob BinId schon gespeichert
+  try{const b=localStorage.getItem("jb_bin");if(b){binId=b;setSyncMsg("✅ Verbunden! Bin: "+binId);setSyncDot(true);await pushState();return;}}catch{}
+  // Neuen Bin erstellen
+  try{
+    const r=await fetch("https://api.jsonbin.io/v3/b",{method:"POST",headers:{"Content-Type":"application/json","X-Master-Key":key,"X-Bin-Name":"droidturnier"},body:JSON.stringify(state)});
+    const d=await r.json();
+    if(d.metadata?.id){binId=d.metadata.id;try{localStorage.setItem("jb_bin",binId);}catch{}setSyncMsg("✅ Verbunden! Bin erstellt: "+binId);setSyncDot(true);}
+    else{setSyncMsg("❌ Fehler: "+JSON.stringify(d));setSyncDot(false);}
+  }catch(e){setSyncMsg("❌ Netzwerkfehler: "+e.message);setSyncDot(false);}
+}
+
+async function pushState(){
+  const key=getApiKey();if(!key||!binId)return;
+  try{
+    await fetch("https://api.jsonbin.io/v3/b/"+binId,{method:"PUT",headers:{"Content-Type":"application/json","X-Master-Key":key},body:JSON.stringify(state)});
+    setSyncDot(true);
+  }catch{setSyncDot(false);}
+}
+
+async function pullState(){
+  const key=getApiKey();if(!key||!binId)return;
+  try{
+    const r=await fetch("https://api.jsonbin.io/v3/b/"+binId+"/latest",{headers:{"X-Master-Key":key}});
+    const d=await r.json();
+    if(d.record){state={...defaultState(),...d.record};saveLocal();render();setSyncDot(true);}
+  }catch{setSyncDot(false);}
+}
+
+async function testSync(){
+  setSyncMsg("🔄 Teste Verbindung...");
+  const key=document.getElementById("api-key-input").value.trim()||getApiKey();
+  if(!key){setSyncMsg("❌ Kein API-Key.");return;}
+  try{localStorage.setItem("jb_key",key);}catch{}
+  if(!binId){await createOrLoadBin(key);return;}
+  await pullState();
+  setSyncMsg("✅ Sync erfolgreich!");
+}
+
+// ── Tabelle ──
+function calcTable(g){
+  const tbl=state.teams[g].map(n=>({name:n,sp:0,s:0,u:0,n2:0,tf:0,ta:0,pkt:0}));
+  MU.forEach(([a,b],gi)=>{
+    const r=state.results[g+"-"+gi];
+    if(!r||r.h===""||r.h==null||r.a===""||r.a==null)return;
+    const h=parseInt(r.h),aw=parseInt(r.a);if(isNaN(h)||isNaN(aw))return;
+    tbl[a].sp++;tbl[b].sp++;tbl[a].tf+=h;tbl[a].ta+=aw;tbl[b].tf+=aw;tbl[b].ta+=h;
+    if(h>aw){tbl[a].s++;tbl[a].pkt+=3;tbl[b].n2++;}
+    else if(aw>h){tbl[b].s++;tbl[b].pkt+=3;tbl[a].n2++;}
+    else{tbl[a].u++;tbl[a].pkt++;tbl[b].u++;tbl[b].pkt++;}
+  });
+  return tbl.sort((a,b)=>b.pkt-a.pkt||(b.tf-b.ta)-(a.tf-a.ta)||b.tf-a.tf);
+}
+
+function tableHTML(g,showQual){
+  const tbl=calcTable(g);
+  let h=`<table class="standings-table"><thead><tr><th>#</th><th style="text-align:left">Team</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead><tbody>`;
+  tbl.forEach((r,i)=>{
+    const rb=['r1','r2','r3','r4','r5'][i]||'r5';
+    const qual=showQual&&i<2?`<span class="qual-tag">▶KO</span>`:"";
+    h+=`<tr><td><span class="rank-badge ${rb}">${i+1}</span></td><td><span class="team-name">${esc(r.name)}</span>${qual}</td><td>${r.sp}</td><td>${r.s}</td><td>${r.u}</td><td>${r.n2}</td><td>${r.tf}:${r.ta}</td><td class="pkt">${r.pkt}</td></tr>`;
+  });
+  return h+"</tbody></table>";
+}
+
+function scoreHTML(h,a){
+  const empty=(h===""||h==null||a===""||a==null);
+  return `<div class="match-score"><span class="score-num">${empty?"-":h}</span><span class="score-sep">:</span><span class="score-num">${empty?"-":a}</span></div>`;
+}
+
+function matchCardHTML(num,time,field,homeT,awayT,h,a,koLabel){
+  const played=(h!==""&&h!=null&&a!==""&&a!=null);
+  const header=koLabel?`<div style="background:linear-gradient(90deg,#0f4019,#1a6b2e);color:#f5a623;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 12px">${esc(koLabel)}</div>`:"";
+  return `<div class="match-card">${header}<div class="match-inner"><div class="match-team home">${esc(homeT)}</div>${scoreHTML(h,a)}<div class="match-team away">${esc(awayT)}</div></div><div class="match-meta"><span>${time}${field?" · "+field:""}</span><span class="${played?"done":"pending"}">${played?"✓ Gespielt":"⏳ Ausstehend"}</span></div></div>`;
+}
+
+function getKoTeam(id,side){
+  const tA=calcTable("A"),tB=calcTable("B");
+  const map={
+    hf1:{h:tA[0]?.name||"Gr.A 1.",a:tB[1]?.name||"Gr.B 2."},
+    hf2:{h:tB[0]?.name||"Gr.B 1.",a:tA[1]?.name||"Gr.A 2."},
+    p910:{h:tA[4]?.name||"Gr.A 5.",a:tB[4]?.name||"Gr.B 5."},
+    p78:{h:tA[3]?.name||"Gr.A 4.",a:tB[3]?.name||"Gr.B 4."},
+    p56:{h:tA[2]?.name||"Gr.A 3.",a:tB[2]?.name||"Gr.B 3."},
+    p34:{h:"Verlierer HF1",a:"Verlierer HF2"},
+    finale:{h:getKoWinner("hf1")||"Sieger HF1",a:getKoWinner("hf2")||"Sieger HF2"},
+  };
+  return map[id]?.[side]||"-";
+}
+
+function getKoWinner(id){
+  const r=state.koResults[id];
+  if(!r||r.h===""||r.h==null||r.a===""||r.a==null)return null;
+  const h=parseInt(r.h),a=parseInt(r.a);if(isNaN(h)||isNaN(a))return null;
+  if(h>a)return getKoTeam(id,"h");if(a>h)return getKoTeam(id,"a");return "Unentschieden";
+}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function adminMatchHTML(num,time,field,homeT,awayT,key,r,isKo,koLabel){
+  const played=(r.h!==""&&r.h!=null&&r.a!==""&&r.a!=null);
+  const fn=isKo?"setKo":"setRes";
+  const header=koLabel?`<div style="background:linear-gradient(90deg,#0f4019,#1a6b2e);color:#f5a623;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 12px">${esc(koLabel)}</div>`:"";
+  return `<div class="admin-match">${header}<div class="admin-inner"><div class="admin-team home">${esc(homeT)}</div><div class="score-inputs"><input class="score-input" type="number" inputmode="numeric" min="0" max="99" value="${r.h??""}" oninput="${fn}('${key}','h',this.value)"/><span style="color:#ccc;font-size:16px">:</span><input class="score-input" type="number" inputmode="numeric" min="0" max="99" value="${r.a??""}" oninput="${fn}('${key}','a',this.value)"/></div><div class="admin-team away">${esc(awayT)}</div></div><div class="admin-meta"><span>${time}${field?" · "+field:""}</span><span>${played?"✓ Eingetragen":"Eintragen..."}</span></div></div>`;
+}
+
+function setRes(key,side,val){state.results[key]={...(state.results[key]||{h:"",a:""}), [side]:val};saveLocal();pushState();render();}
+function setKo(key,side,val){state.koResults[key]={...(state.koResults[key]||{h:"",a:""}), [side]:val};saveLocal();pushState();render();}
+function setTeam(g,i,name){state.teams[g][i]=name;saveLocal();pushState();render();}
+function resetAll(){if(confirm("Alles zurücksetzen?")){state=defaultState();saveLocal();pushState();render();}}
+
+function render(){
+  document.getElementById("table-a-live").innerHTML=tableHTML("A",true);
+  document.getElementById("table-b-live").innerHTML=tableHTML("B",true);
+  document.getElementById("table-a-full").innerHTML=tableHTML("A",false);
+  document.getElementById("table-b-full").innerHTML=tableHTML("B",false);
+
+  let mA="",mB="";
+  MU.forEach(([a,b],gi)=>{
+    const rA=state.results["A-"+gi]||{},rB=state.results["B-"+gi]||{};
+    mA+=matchCardHTML(gi+1,TIMES[gi],"Feld 1",state.teams.A[a],state.teams.A[b],rA.h,rA.a);
+    mB+=matchCardHTML(gi+1,TIMES[gi],"Feld 2",state.teams.B[a],state.teams.B[b],rB.h,rB.a);
+  });
+  document.getElementById("matches-a").innerHTML=mA;
+  document.getElementById("matches-b").innerHTML=mB;
+
+  const played=[];
+  ["A","B"].forEach(g=>{MU.forEach(([a,b],gi)=>{const r=state.results[g+"-"+gi];if(r&&r.h!==""&&r.h!=null)played.push({g,gi,a,b,r,time:TIMES[gi],field:"Feld "+(g==="A"?1:2)});});});
+  const rc=document.getElementById("recent-results");
+  rc.innerHTML=played.length?played.slice(-4).reverse().map(({g,gi,a,b,r,time,field})=>matchCardHTML(gi+1,time,field,state.teams[g][a],state.teams[g][b],r.h,r.a)).join(""):'<p style="color:rgba(255,255,255,.4);font-size:13px;padding:8px 0">Noch keine Ergebnisse eingetragen.</p>';
+
+  let cnt=Object.values(state.results).filter(r=>r.h!==""&&r.h!=null).length+Object.values(state.koResults).filter(r=>r.h!==""&&r.h!=null).length;
+  document.getElementById("played-count").textContent=`LIVE · ${cnt} Spiele gespielt`;
+
+  let ko1="",ko2="";
+  KO_GAMES.forEach((g,i)=>{
+    const r=state.koResults[g.id]||{};
+    const card=matchCardHTML(i+1,g.time,"",getKoTeam(g.id,"h"),getKoTeam(g.id,"a"),r.h,r.a,g.label);
+    if(g.round===1)ko1+=card; else ko2+=card;
+  });
+  document.getElementById("ko-round1").innerHTML=ko1;
+  document.getElementById("ko-round2").innerHTML=ko2;
+  const winner=getKoWinner("finale");
+  document.getElementById("winner-banner").innerHTML=winner?`<div class="winner-banner"><div style="font-size:30px">🏆</div><div style="font-size:12px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.8);text-transform:uppercase">Turniersieger</div><div class="winner-name">${esc(winner)}</div></div>`:"";
+
+  const syncOk=!!(getApiKey()&&binId);
+  const sb=document.getElementById("sync-status-bar");
+  if(sb)sb.innerHTML=syncOk?`<div class="sync-banner">☁️ Live-Sync aktiv – Zuschauer sehen Änderungen nach ca. 60 Sek.</div>`:`<div class="sync-banner" style="border-color:rgba(230,57,70,.4)">⚠️ Kein Live-Sync – API-Key im Admin-Bereich einrichten für Echtzeit-Updates.</div>`;
+
+  if(document.getElementById("admin-content").classList.contains("hidden"))return;
+  const k=getApiKey();
+  if(k)document.getElementById("api-key-input").value=k;
+  ["A","B"].forEach(g=>{
+    document.getElementById("team-list-"+g.toLowerCase()).innerHTML=state.teams[g].map((name,i)=>
+      `<div class="team-row"><span class="team-row-num">${i+1}</span><input class="team-input" value="${esc(name)}" oninput="setTeam('${g}',${i},this.value)"/></div>`
+    ).join("");
+  });
+  let amA="",amB="";
+  MU.forEach(([a,b],gi)=>{
+    amA+=adminMatchHTML(gi+1,TIMES[gi],"Feld 1",state.teams.A[a],state.teams.A[b],"A-"+gi,state.results["A-"+gi]||{h:"",a:""},false);
+    amB+=adminMatchHTML(gi+1,TIMES[gi],"Feld 2",state.teams.B[a],state.teams.B[b],"B-"+gi,state.results["B-"+gi]||{h:"",a:""},false);
+  });
+  document.getElementById("admin-matches-a").innerHTML=amA;
+  document.getElementById("admin-matches-b").innerHTML=amB;
+  let koA="";
+  KO_GAMES.forEach((g,i)=>{koA+=adminMatchHTML(i+1,g.time,"",getKoTeam(g.id,"h"),getKoTeam(g.id,"a"),g.id,state.koResults[g.id]||{h:"",a:""},true,g.label);});
+  document.getElementById("admin-ko").innerHTML=koA;
+}
+
+let currentTab="live";
+function showTab(name,btn){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  ["live","groupA","groupB","ko","admin"].forEach(t=>document.getElementById("tab-"+t).classList.toggle("hidden",t!==name));
+  currentTab=name;
+  if(name==="admin"&&!document.getElementById("pin-screen").classList.contains("hidden"))return;
+  render();
+}
+
+function tryPin(){
+  if(document.getElementById("pin-input").value===ADMIN_PIN){
+    document.getElementById("pin-screen").classList.add("hidden");
+    document.getElementById("admin-content").classList.remove("hidden");
+    render();
+  }else{document.getElementById("pin-error").textContent="Falscher PIN.";}
+}
+
+// Auto-Refresh für Zuschauer alle 60 Sek.
+setInterval(()=>{if(currentTab!=="admin")pullState();},60000);
+
+// Logo
+function uploadLogo(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{const data=e.target.result;try{localStorage.setItem("turnier_logo",data);}catch{}applyLogo(data);};
+  reader.readAsDataURL(file);
+}
+function applyLogo(src){
+  const img=document.getElementById("header-logo"),lbl=document.getElementById("logo-upload-label");
+  img.src=src;img.style.display="inline-block";lbl.style.display="none";
+}
+try{const s=localStorage.getItem("turnier_logo");if(s)applyLogo(s);}catch{}
+
+// QR
+function generateQR(){
+  const url=document.getElementById("qr-url-input").value.trim();
+  if(!url){alert("Bitte eine URL eingeben.");return;}
+  try{localStorage.setItem("turnier_qr_url",url);}catch{}
+  document.getElementById("qr-output").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}" style="border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.4);background:#fff;padding:8px" width="200" height="200"/><div style="margin-top:8px;font-size:11px;color:rgba(255,255,255,.6)">Scannen zum Mitleben</div><div style="margin-top:4px;font-size:10px;color:#f5a623;word-break:break-all">${esc(url)}</div>`;
+}
+try{const su=localStorage.getItem("turnier_qr_url");if(su)document.getElementById("qr-url-input").value=su;}catch{}
+
+// Download
+function downloadHTML(){
+  const logo=localStorage.getItem("turnier_logo")||"";
+  let html=document.documentElement.outerHTML;
+  if(logo)html=html.replace('src=""','src="'+logo+'"').replace('style="height:70px;display:none;','style="height:70px;display:inline-block;').replace('<label id="logo-upload-label"','<label id="logo-upload-label" style="display:none"');
+  const b=new Blob([html],{type:"text/html"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gaudeturnier-droidkostn.html";a.click();
+}
+
+// PWA
+const manifest={name:"4. Gaudeturnier Droidkostn",short_name:"Droidturnier",start_url:".",display:"standalone",background_color:"#0f4019",theme_color:"#0f4019",icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230f4019' rx='20'/><text y='.9em' font-size='80' x='10'>⚽</text></svg>",sizes:"any",type:"image/svg+xml"}]};
+const mb=new Blob([JSON.stringify(manifest)],{type:"application/json"});
+document.getElementById("pwa-manifest").href=URL.createObjectURL(mb);
+
+// Init
+try{const b=localStorage.getItem("jb_bin");if(b)binId=b;}catch{}
+state=loadState();
+render();
+// Initiales Pull falls Sync vorhanden
+if(getApiKey()&&binId)pullState();
+</script>
+</body>
+</html>
